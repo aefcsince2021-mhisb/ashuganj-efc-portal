@@ -1,27 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Inter, Hind_Siliguri } from "next/font/google";
 import "./globals.css";
-
-const bricolage = Bricolage_Grotesque({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-heading",
-  display: "swap",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-const hindSiliguri = Hind_Siliguri({
-  subsets: ["bengali", "latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-bangla",
-  display: "swap",
-});
 
 function getSafeSiteUrl(): string {
   const raw = (
@@ -92,13 +70,16 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${bricolage.variable} ${inter.variable} ${hindSiliguri.variable}`}
-    >
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta name="darkreader-lock" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+          rel="stylesheet"
+        />
+        <style>{`:root{--font-heading:'Bricolage Grotesque',Inter,sans-serif;--font-sans:'Inter',system-ui,sans-serif;--font-bangla:'Hind Siliguri',sans-serif;}`}</style>
         <script
           dangerouslySetInnerHTML={{
             __html: `
