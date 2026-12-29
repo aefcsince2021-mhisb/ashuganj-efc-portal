@@ -23,19 +23,30 @@ const hindSiliguri = Hind_Siliguri({
   display: "swap",
 });
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : "http://localhost:3000");
+function getSafeSiteUrl(): string {
+  const raw = (
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.URL ||
+    "https://ashuganj-efc-portal.netlify.app"
+  )
+    .trim()
+    .replace(/^["']|["']$/g, "");
+  const withProto =
+    raw.startsWith("http://") || raw.startsWith("https://") ? raw : `https://${raw}`;
+  try {
+    return new URL(withProto).toString().replace(/\/$/, "");
+  } catch {
+    return "https://ashuganj-efc-portal.netlify.app";
+  }
+}
+
+const siteUrl = getSafeSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "Ashuganj eFootball Community (AEFC) | Official Club Portal",
   description:
-    "PASSION â€¢ POWER â€¢ PRIDE â€” Official Ashuganj eFC Leaderboard, Live Bengali News, Tournaments, H2H Analytics & Matchday Posters.",
+    "PASSION • POWER • PRIDE — Official Ashuganj eFC Leaderboard, Live Bengali News, Tournaments, H2H Analytics & Matchday Posters.",
   manifest: "/manifest.json",
   icons: {
     icon: "/club-logo.jpg",
@@ -51,9 +62,9 @@ export const metadata: Metadata = {
     type: "website",
     url: siteUrl,
     siteName: "Ashuganj eFootball Community (AEFC)",
-    title: "Ashuganj eFootball Community (AEFC) âš½",
+    title: "Ashuganj eFootball Community (AEFC) ?",
     description:
-      "PASSION â€¢ POWER â€¢ PRIDE â€¢ EST-2023 â€” Official Club Leaderboard, Live News, Solo/BID/UCL Tournaments & Matchday Posters.",
+      "PASSION • POWER • PRIDE • EST-2023 — Official Club Leaderboard, Live News, Solo/BID/UCL Tournaments & Matchday Posters.",
     images: [
       {
         url: "/club-logo.jpg",
@@ -65,9 +76,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ashuganj eFootball Community (AEFC) âš½",
+    title: "Ashuganj eFootball Community (AEFC) ?",
     description:
-      "PASSION â€¢ POWER â€¢ PRIDE â€” Official Club Leaderboard, Live News, Tournaments & H2H Portal.",
+      "PASSION • POWER • PRIDE — Official Club Leaderboard, Live News, Tournaments & H2H Portal.",
     images: ["/club-logo.jpg"],
   },
 };
