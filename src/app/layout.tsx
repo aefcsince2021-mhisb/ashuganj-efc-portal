@@ -46,7 +46,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "Ashuganj eFootball Community (AEFC) | Official Club Portal",
   description:
-    "PASSION • POWER • PRIDE — Official Ashuganj eFC Leaderboard, Live Bengali News, Tournaments, H2H Analytics & Matchday Posters.",
+    "PASSION | POWER | PRIDE - Official Ashuganj eFC Leaderboard, Live Bengali News, Tournaments, H2H Analytics & Matchday Posters.",
   manifest: "/manifest.json",
   icons: {
     icon: "/club-logo.jpg",
@@ -62,9 +62,9 @@ export const metadata: Metadata = {
     type: "website",
     url: siteUrl,
     siteName: "Ashuganj eFootball Community (AEFC)",
-    title: "Ashuganj eFootball Community (AEFC) ?",
+    title: "Ashuganj eFootball Community (AEFC)",
     description:
-      "PASSION • POWER • PRIDE • EST-2023 — Official Club Leaderboard, Live News, Solo/BID/UCL Tournaments & Matchday Posters.",
+      "PASSION | POWER | PRIDE | EST-2023 - Official Club Leaderboard, Live News, Solo/BID/UCL Tournaments & Matchday Posters.",
     images: [
       {
         url: "/club-logo.jpg",
@@ -76,9 +76,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ashuganj eFootball Community (AEFC) ?",
+    title: "Ashuganj eFootball Community (AEFC)",
     description:
-      "PASSION • POWER • PRIDE — Official Club Leaderboard, Live News, Tournaments & H2H Portal.",
+      "PASSION | POWER | PRIDE - Official Club Leaderboard, Live News, Tournaments & H2H Portal.",
     images: ["/club-logo.jpg"],
   },
 };
