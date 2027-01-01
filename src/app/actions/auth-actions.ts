@@ -25,7 +25,7 @@ async function getOrigin() {
 }
 
 export async function signUpAction(rawData: unknown) {
-  if (!checkRateLimit(await getClientKey("signup"), 6, 60_000)) {
+  if (!checkRateLimit(await getClientKey("signup"), 10, 60_000)) {
     return { ok: false, error: "Too many attempts. Please wait 1 minute." };
   }
   const parsed = signUpSchema.safeParse(rawData);
@@ -37,7 +37,7 @@ export async function signUpAction(rawData: unknown) {
   const supabase = await createServerSupabase();
   const origin = await getOrigin();
 
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
@@ -47,17 +47,29 @@ export async function signUpAction(rawData: unknown) {
   });
 
   if (error) {
-    return { ok: false, error: "Registration failed. Gmail or eFootball ID may already exist." };
+    const msg = error.message.toLowerCase();
+    if (msg.includes("rate limit") || msg.includes("too many")) {
+      return { ok: false, error: "Too many signups right now. Please try again in a few minutes." };
+    }
+    if (msg.includes("already registered") || msg.includes("already exists")) {
+      return { ok: false, error: "This Gmail is already registered. Please Sign In instead." };
+    }
+    if (msg.includes("database error")) {
+      return { ok: false, error: "This eFootball User ID is already registered by another player." };
+    }
+    return { ok: false, error: error.message || "Registration failed. Please try again." };
   }
 
   return {
     ok: true,
-    message: "Account created! Check your Gmail inbox to verify and Sign In.",
+    message: data.session
+      ? "Account created! Tap Sign In to enter the stadium."
+      : "Account created! Check your Gmail inbox to verify and Sign In.",
   };
 }
 
 export async function signInAction(rawData: unknown) {
-  if (!checkRateLimit(await getClientKey("signin"), 10, 60_000)) {
+  if (!checkRateLimit(await getClientKey("signin"), 15, 60_000)) {
     return { ok: false, error: "Too many login attempts. Please wait 1 minute." };
   }
   const parsed = signInSchema.safeParse(rawData);
@@ -72,6 +84,9 @@ export async function signInAction(rawData: unknown) {
   });
 
   if (error) {
+    if (error.message.toLowerCase().includes("not confirmed")) {
+      return { ok: false, error: "Please verify your Gmail first, or contact Admin." };
+    }
     return { ok: false, error: "Invalid Gmail or password." };
   }
 
