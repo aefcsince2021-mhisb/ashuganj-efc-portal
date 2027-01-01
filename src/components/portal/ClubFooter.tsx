@@ -1,9 +1,21 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Check, Download } from "lucide-react";
 
 const FB_GROUP = "https://www.facebook.com/share/g/19VUdv4BjV/";
 const FB_PAGE = "https://www.facebook.com/share/1AvhihQV1B/";
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
+declare global {
+  interface Window {
+    __aefcInstallPrompt?: BeforeInstallPromptEvent | null;
+  }
+}
 
 function FacebookLogo({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -18,9 +30,67 @@ interface Props {
 }
 
 export function ClubFooter({ onNavigate }: Props) {
-  const handleInstallHint = () => {
-    if (typeof window !== "undefined") {
-      alert("Open your browser menu (⋮) and select 'Install App' or 'Add to Home Screen' to install AEFC.");
+  const [deferredPrompt, setDeferredPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
+  const [isInstalled, setIsInstalled] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    if (
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (window.navigator as Navigator & { standalone?: boolean }).standalone
+    ) {
+      setIsInstalled(true);
+    }
+
+    if (window.__aefcInstallPrompt) {
+      setDeferredPrompt(window.__aefcInstallPrompt);
+    }
+
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      const promptEvent = e as BeforeInstallPromptEvent;
+      window.__aefcInstallPrompt = promptEvent;
+      setDeferredPrompt(promptEvent);
+    };
+
+    const onAppInstalled = () => {
+      setIsInstalled(true);
+      setDeferredPrompt(null);
+      window.__aefcInstallPrompt = null;
+    };
+
+    window.addEventListener("beforeinstallprompt", onBeforeInstall);
+    window.addEventListener("appinstalled", onAppInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+      window.removeEventListener("appinstalled", onAppInstalled);
+    };
+  }, []);
+
+  const handleInstallClick = async () => {
+    const promptEvent = deferredPrompt || window.__aefcInstallPrompt;
+    if (promptEvent) {
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice.outcome === "accepted") {
+        setIsInstalled(true);
+      }
+      setDeferredPrompt(null);
+      window.__aefcInstallPrompt = null;
+      return;
+    }
+
+    const ua = navigator.userAgent || "";
+    if (/iPad|iPhone|iPod/.test(ua)) {
+      alert("iPhone/iPad: Niche Share icon-e tap kore 'Add to Home Screen' select koro.");
+    } else {
+      alert("Chrome menu (⋮) theke 'Install app' ba 'Add to Home screen' click koro.");
     }
   };
 
@@ -111,12 +181,19 @@ export function ClubFooter({ onNavigate }: Props) {
               <FacebookLogo className="h-3.5 w-3.5" />
               FB Group
             </a>
-            <button
-              onClick={handleInstallHint}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-xs font-bold text-slate-200 border border-white/20 transition hover:bg-white/20"
-            >
-              <Download className="h-3.5 w-3.5" /> Install app
-            </button>
+            {isInstalled ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3.5 py-2 text-xs font-bold text-emerald-300 border border-emerald-400/40">
+                <Check className="h-3.5 w-3.5" /> App Installed
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={handleInstallClick}
+                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-red-600 to-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-md transition hover:brightness-110 cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" /> Install app
+              </button>
+            )}
           </div>
         </div>
       </div>
